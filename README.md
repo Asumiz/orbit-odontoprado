@@ -1,2 +1,4 @@
-# OdontoPrado — protótipo Orbit
-Site/Google/Instagram + agendamento. Demo interativa cliente/dono/WhatsApp/dashboard/fidelidade. Dados fictícios.
+# OdontoPrado — protótipo Orbit (premium, refeito 2026-12-29)
+Identidade real: logo dourada implante do Instagram @consultorio.odontoprado (2.180 seg) / @odontoprado_jandira (94 seg), Dra. Priscila Prado, R. Nicolau Maevsky 33 Jardim Lindomar Jandira, (11) 98211-0164, nota Google/Places 4,6 com 18 avaliações, horários seg/qua 10-19 ter/qui 9-18 sex 8-17 sáb 8-12. Tratamentos reais: implantes/protocolo dentes fixos até 72h, próteses/coroas sob medida, alinhadores, estética+botox.
+Foco: site tratamentos (abas com foto) + presença Google (toggle hoje x com site, ficha simulada com dados reais). Agendamento 3 toques -> WhatsApp simulado -> painel dono. Dashboard fictício rotulado + fidelidade revisão. Fotos Pexels rotuladas, sem emoji, sem formulário. Fonte Sora+Inter, navy/dourado, layout editorial escuro.
+Publicado: https://asumiz.github.io/orbit-odontoprado/
