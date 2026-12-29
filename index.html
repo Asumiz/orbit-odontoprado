@@ -1,37 +1,550 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OdontoPrado — protótipo Orbit</title><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#101827;color:#fff}header{padding:28px 20px;text-align:center;background:linear-gradient(160deg,#101827,#c084fc33)}h1{margin:6px 0;font-size:34px}.acc{color:#c084fc}.sub{opacity:.85}.badge{display:inline-block;border:1px solid #c084fc;color:#c084fc;padding:4px 10px;border-radius:99px;font-size:13px}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px}button{background:#ffffff14;color:#fff;border:1px solid #ffffff33;padding:10px 14px;border-radius:12px;cursor:pointer}button.on{background:#c084fc;color:#111;font-weight:700}
-main{max-width:760px;margin:auto;padding:0 16px 40px}.card{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:18px;padding:18px;margin:14px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.svc{padding:14px;border:1px solid #c084fc55;border-radius:14px;cursor:pointer}.svc.sel{background:#c084fc;color:#111;font-weight:700}
-input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #ffffff33;background:#00000055;color:#fff}.cta{width:100%;background:#c084fc;color:#111;font-weight:800;padding:15px}
-.chat{background:#0b141a;border-radius:16px;padding:14px}.msg{max-width:82%;padding:10px 12px;border-radius:12px;margin:8px 0;background:#1f2c34}.msg.me{margin-left:auto;background:#005c4b}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid #ffffff1a;padding:12px 0}.stamp{display:inline-flex;width:38px;height:38px;border:2px dashed #c084fc;border-radius:50%;align-items:center;justify-content:center;margin:3px}.stamp.full{background:#c084fc;color:#111}
-.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.kpi div{background:#ffffff0d;padding:16px;border-radius:14px;text-align:center}.kpi b{font-size:26px;color:#c084fc;display:block}small{opacity:.7}
-</style></head><body>
-<header><div style="font-size:52px">💎</div><span class="badge">Protótipo Orbit · Site/Google/Instagram + agendamento</span><h1>OdontoPrado</h1><p class="sub">Jandira · R. Nicolau Maevsky 33<br>@odontoprado_jandira · Odontologia humanizada · WhatsApp 11 98211-0164</p></header>
-<nav><button class="on" onclick="tab('cliente',this)">Cliente</button><button onclick="tab('dono',this)">Dono</button><button onclick="tab('whats',this)">WhatsApp</button><button onclick="tab('dash',this)">Dashboard</button></nav>
-<main>
-<section id="cliente"><div class="card"><h2>Agendar consulta</h2><div class="grid" id="svcs"></div>
-<input id="nome" placeholder="Seu nome"><input id="tel" placeholder="Seu WhatsApp">
-<select id="quando"><option>Hoje</option><option>Amanhã de manhã</option><option>Amanhã à tarde</option><option>Sábado</option></select>
-<textarea id="obs" placeholder="Detalhe do pedido (ex.: modelo, bairro, objetivo)"></textarea>
-<button class="cta" onclick="enviar()">Enviar pedido →</button><p id="ok"></p></div>
-<div class="card"><h3>⭐ Fidelidade</h3><div id="stamps"></div><small>Selinho a cada atendimento confirmado. Benefício definido pela casa (exemplo na demo).</small></div></section>
-<section id="dono" hidden><div class="card"><h2>Painel do dono — fila de hoje</h2><div id="fila"></div></div></section>
-<section id="whats" hidden><div class="card chat"><h2>💬 WhatsApp automático</h2><div id="chat"></div><button onclick="responder()">Cliente responde: “Confirmado!”</button></div></section>
-<section id="dash" hidden><div class="card"><h2>Dashboard da semana <small>(números fictícios da demo)</small></h2><div class="kpi"><div><b id="k1">23</b>pedidos</div><div><b>87%</b>confirmados</div><div><b>9</b>retornos lembrados</div></div><p>Fluxo: cliente pede pelo link → cai organizado aqui → confirmação e lembrete no WhatsApp → retorno programado, sem conversa solta.</p></div></section>
-<p style="text-align:center"><small>Protótipo demonstrativo feito pela Orbit para OdontoPrado. Nenhuma mensagem real é enviada.</small></p>
-</main><script>
-const SVCS=["Odontologia humanizada", "Avaliação", "Limpeza", "Estética do sorriso"];let sel=SVCS[0],stamps=3;
-let fila=[{n:"Maria (demo)",s:SVCS[0],st:"Novo"},{n:"Carlos (demo)",s:SVCS[1]||SVCS[0],st:"Confirmado"}];
-function tab(id,b){document.querySelectorAll('section').forEach(s=>s.hidden=s.id!=id);document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
-function drawSvcs(){svcs.innerHTML=SVCS.map(s=>`<div class="svc ${s==sel?'sel':''}" onclick="sel='${s}';drawSvcs()">${s}</div>`).join('')}
-function drawFila(){filaEl=document.getElementById('fila');filaEl.innerHTML=fila.map((f,i)=>`<div class="row"><span><b>${f.n}</b><br>${f.s} · ${f.st}</span><button onclick="avancar(${i})">Avançar →</button></div>`).join('')||'Fila vazia'}
-function avancar(i){const ordem=["Novo","Confirmado","Em atendimento","Concluído"];let j=ordem.indexOf(fila[i].st);if(j<3)fila[i].st=ordem[j+1];if(fila[i].st=="Concluído"){stamps=Math.min(8,stamps+1);drawStamps()}drawFila()}
-function drawStamps(){stampsEl=document.getElementById('stamps');stampsEl.innerHTML=Array.from({length:8},(_,i)=>`<span class="stamp ${i<stamps?'full':''}">${i<stamps?'★':i+1}</span>`).join('')}
-function enviar(){let n=nome.value||"Cliente";fila.unshift({n,s:sel+" · "+quando.value,st:"Novo"});drawFila();document.getElementById('k1').textContent=+document.getElementById('k1').textContent+1;
-chat.innerHTML=`<div class="msg">Oi, ${n}! Aqui é da OdontoPrado 👋 Recebemos seu pedido: <b>${sel}</b> (${quando.value}). Já confirmamos por aqui e te lembramos antes, tá?</div>`;
-ok.textContent="✅ Pedido enviado! Veja nas abas Dono e WhatsApp como ele chega organizado."}
-function responder(){chat.innerHTML+=`<div class="msg me">Confirmado! 👍</div><div class="msg">Perfeito! Te esperamos. Qualquer mudança é só chamar aqui.</div>`;if(fila[0]){fila[0].st="Confirmado";drawFila()}}
-drawSvcs();drawFila();drawStamps();
-chat.innerHTML=`<div class="msg">Oi! Aqui é da OdontoPrado. Seu horário está chegando — confirma pra gente? Responda <b>SIM</b> 👍</div>`;
-</script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OdontoPrado — Jandira | Protótipo Orbit</title>
+<meta name="description" content="Protótipo Orbit para a OdontoPrado, Jandira: site de tratamentos e presença no Google que transforma busca em avaliação marcada.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1628;--navy2:#10233f;--gold:#b98a2f;--gold2:#d9b45c;--cream:#f7f2e7;--paper:#fbf9f4;--ink:#16233a;--mut:#5c6b82;--line:#e4dcc9;--wa:#075e54;--wabg:#e7dfd3;--ok:#0e9f6e}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+h1,h2,h3,.sora{font-family:'Sora',sans-serif;line-height:1.1}
+.eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:9px;background:var(--gold);color:#fff;font-weight:700;padding:15px 26px;border-radius:4px;text-decoration:none;border:0;cursor:pointer;font-size:.95rem;letter-spacing:.02em;transition:.15s;font-family:inherit}
+.btn:hover{background:#a37a28}
+.btn:active{transform:scale(.97)}
+.btn.dark{background:var(--navy)}
+.btn.line{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 1.5px rgba(247,242,231,.5)}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.tag{display:inline-block;background:rgba(185,138,47,.14);color:#8a671f;font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:5px 11px;border-radius:3px}
+.credit{font-size:.68rem;color:#9aa7ba;margin-top:8px}
+/* top bar */
+.topbar{background:var(--navy);color:#c8d4e6;font-size:.8rem}
+.topbar .wrap{display:flex;gap:22px;padding-top:9px;padding-bottom:9px;flex-wrap:wrap}
+.topbar b{color:var(--gold2)}
+nav{position:sticky;top:0;z-index:50;background:rgba(10,22,40,.96);backdrop-filter:blur(8px);border-bottom:1px solid rgba(217,180,92,.35)}
+.navin{display:flex;align-items:center;gap:16px;padding-top:12px;padding-bottom:12px}
+.navin img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#fff}
+.navin .nm{color:#fff;font-family:'Sora';font-weight:800;letter-spacing:.14em;font-size:1.02rem;line-height:1}
+.navin .nm small{display:block;font-family:'Inter';font-weight:600;letter-spacing:.3em;font-size:.6rem;color:var(--gold2);margin-top:4px;text-transform:uppercase}
+.navin .sp{flex:1}
+.navin a.lnk{color:#dbe5f3;text-decoration:none;font-weight:600;font-size:.88rem}
+.navin .btn{padding:11px 20px;font-size:.85rem}
+@media(max-width:760px){.navin a.lnk{display:none}.topbar .hide{display:none}}
+/* hero */
+.hero{background:var(--navy);color:var(--cream);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.02fr .98fr;gap:0;align-items:stretch}
+.hero-tx{padding:64px 48px 64px 0;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:clamp(2.3rem,5.4vw,4rem);font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+.hero h1 span{color:var(--gold2)}
+.hero p.lead{color:#b9c8dd;font-size:1.1rem;margin:22px 0 28px;max-width:30rem}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.rate{display:flex;align-items:center;gap:12px;margin-top:36px;padding-top:26px;border-top:1px solid rgba(247,242,231,.16)}
+.rate .num{font-family:'Sora';font-size:2rem;font-weight:800;color:#fff}
+.stars{display:flex;gap:2px}
+.stars svg{width:18px;height:18px;fill:var(--gold2)}
+.rate p{font-size:.84rem;color:#b9c8dd;line-height:1.4}
+.hero-img{position:relative;min-height:560px}
+.hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero-img:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--navy) 0%,transparent 26%),linear-gradient(0deg,rgba(10,22,40,.55),transparent 45%)}
+.hero-img .cap{position:absolute;left:26px;bottom:22px;z-index:2;color:#fff;font-size:.8rem}
+.hero-img .cap b{display:block;font-family:'Sora';font-size:1.05rem;letter-spacing:.04em}
+@media(max-width:900px){.hero .wrap{grid-template-columns:1fr}.hero-tx{padding:44px 0 34px}.hero-img{min-height:340px;margin:0 -20px}}
+section{padding:66px 0 8px}
+.sec-h{max-width:44rem;margin-bottom:32px}
+.sec-h h2{font-size:clamp(1.9rem,4.4vw,2.9rem);font-weight:800;text-transform:uppercase;letter-spacing:-.01em;margin:12px 0 12px;color:var(--navy)}
+.sec-h p{color:var(--mut);font-size:1.05rem}
+.rule{width:64px;height:4px;background:var(--gold);margin-bottom:18px}
+/* tratamentos tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0}
+.tab{border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:700;font-size:.9rem;padding:13px 20px;border-radius:4px 4px 0 0;cursor:pointer;border-bottom:0}
+.tab.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tpanel{background:var(--navy);color:var(--cream);border-radius:0 6px 6px 6px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.tpanel .tx{padding:40px}
+.tpanel h3{font-size:1.9rem;font-weight:800;text-transform:uppercase;margin:12px 0 14px}
+.tpanel p{color:#b9c8dd;margin-bottom:16px}
+.tpanel ul{list-style:none;margin:0 0 26px}
+.tpanel li{padding:9px 0 9px 30px;position:relative;border-bottom:1px solid rgba(247,242,231,.12);font-size:.94rem}
+.tpanel li:before{content:"";position:absolute;left:2px;top:16px;width:14px;height:8px;border-left:3px solid var(--gold2);border-bottom:3px solid var(--gold2);transform:rotate(-45deg)}
+.tpanel .ph{position:relative;min-height:420px}
+.tpanel .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tpanel .ph span{position:absolute;right:14px;bottom:12px;background:rgba(10,22,40,.75);color:#dbe5f3;font-size:.66rem;padding:4px 9px;border-radius:3px}
+@media(max-width:860px){.tpanel{grid-template-columns:1fr}.tpanel .tx{padding:28px 24px}.tpanel .ph{min-height:280px;order:-1}}
+/* google antes/depois */
+.ggrid{display:grid;grid-template-columns:1fr 420px;gap:38px;align-items:start}
+@media(max-width:940px){.ggrid{grid-template-columns:1fr}}
+.toggle{display:inline-flex;background:#e9e2d0;border-radius:999px;padding:5px;margin-bottom:26px}
+.toggle button{border:0;background:transparent;font:inherit;font-weight:700;padding:11px 22px;border-radius:999px;cursor:pointer;color:var(--mut)}
+.toggle button.sel{background:var(--navy);color:#fff;box-shadow:0 6px 16px rgba(10,22,40,.25)}
+.gpoints{display:grid;gap:14px}
+.gpoint{background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:6px;padding:18px 20px}
+.gpoint b{font-family:'Sora';color:var(--navy);display:block;margin-bottom:4px}
+.gpoint p{font-size:.92rem;color:var(--mut)}
+.gpoint.dim{opacity:.55;border-left-color:#c9d2e0}
+/* mock google */
+.gmock{background:#fff;border:1px solid #e3e7ee;border-radius:18px;box-shadow:0 24px 50px rgba(10,22,40,.14);overflow:hidden;position:sticky;top:92px}
+.gmock .ghead{padding:16px 20px;border-bottom:1px solid #eef1f6;display:flex;align-items:center;gap:12px}
+.gmock .glogo{font-family:'Sora';font-weight:800;font-size:1.25rem;letter-spacing:-.02em}
+.gmock .glogo i{font-style:normal}
+.gsearch{flex:1;border:1.5px solid #dfe5ee;border-radius:999px;padding:9px 16px;font-size:.88rem;color:var(--ink);display:flex;justify-content:space-between}
+.gsearch svg{width:16px;height:16px;fill:#8a97ab}
+.gbody{padding:20px}
+.gbody .biz{font-family:'Sora';font-size:1.35rem;font-weight:700;color:var(--navy)}
+.gbody .cat{font-size:.83rem;color:var(--mut);margin:2px 0 8px}
+.gbody .rline{display:flex;align-items:center;gap:8px;font-size:.88rem}
+.gbody .rline .stars svg{width:15px;height:15px}
+.gbody .meta{font-size:.88rem;color:#3c4a61;margin-top:12px;line-height:1.7}
+.gbody .meta b{color:var(--navy)}
+.gactions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.gactions span{flex:1;text-align:center;border:1.5px solid #d7e0ee;color:#1a56c4;font-weight:700;font-size:.82rem;padding:10px 4px;border-radius:999px;white-space:nowrap}
+.gactions span.fill{background:#1a56c4;color:#fff;border-color:#1a56c4}
+.gnote{font-size:.72rem;color:#8a97ab;padding:0 20px 16px}
+.gsite{margin:0 20px 20px;border:1.5px dashed var(--gold);border-radius:10px;padding:14px 16px;background:#fdf8ec;font-size:.86rem}
+.gsite b{color:#8a671f}
+/* fluxo agendamento */
+.book{background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:34px}
+.book h3{font-size:1.4rem;font-weight:800;text-transform:uppercase;color:var(--navy);margin-bottom:6px}
+.book .sub{color:var(--mut);font-size:.95rem;margin-bottom:24px}
+.blabel{font-size:.7rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin:20px 0 10px}
+.chips{display:flex;gap:9px;flex-wrap:wrap}
+.chip{border:1.5px solid #d8cdb2;background:#fff;font:inherit;font-weight:600;font-size:.92rem;padding:12px 18px;border-radius:999px;cursor:pointer;transition:.15s}
+.chip.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.chip:disabled{opacity:.38;cursor:default;text-decoration:line-through}
+.bookgrid{display:grid;grid-template-columns:1fr 380px;gap:34px;align-items:start}
+@media(max-width:940px){.bookgrid{grid-template-columns:1fr}}
+.phone{background:#111;border-radius:42px;padding:12px;box-shadow:0 30px 60px rgba(10,22,40,.3);position:sticky;top:92px}
+.screen{background:var(--wabg);border-radius:32px;overflow:hidden;min-height:500px;display:flex;flex-direction:column}
+.wa-head{background:var(--wa);color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.wa-head img{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#fff}
+.wa-head b{display:block;font-size:.95rem;line-height:1.2}
+.wa-head span{font-size:.75rem;opacity:.85}
+.chat{padding:16px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+.bub{max-width:86%;padding:11px 14px;border-radius:14px;font-size:.88rem;line-height:1.45;box-shadow:0 1px 2px rgba(0,0,0,.12);animation:pop .35s ease}
+.bub.clinic{background:#fff;align-self:flex-start;border-top-left-radius:4px}
+.bub.me{background:#d9fdd3;align-self:flex-end;border-top-right-radius:4px}
+.bub small{display:block;text-align:right;font-size:.65rem;color:#7a8a7a;margin-top:4px}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.simnote{text-align:center;font-size:.68rem;color:#8a7f6d;padding:0 0 12px}
+/* painel */
+.panel{background:var(--navy);color:#e6edf7;border-radius:10px;padding:36px;margin-top:16px}
+.panel h2{color:#fff}
+.panel .sec-h p{color:#a9bcd6}
+.pgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px}
+@media(max-width:860px){.pgrid{grid-template-columns:1fr}}
+.pcard{background:rgba(255,255,255,.05);border:1px solid rgba(217,180,92,.25);border-radius:8px;padding:22px}
+.pcard h3{font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:14px;color:#fff}
+.appt{display:flex;gap:14px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.09);font-size:.9rem}
+.appt:last-child{border:0}
+.appt time{font-weight:700;color:var(--gold2);min-width:48px}
+.appt .who{flex:1}.appt .who span{display:block;font-size:.78rem;color:#a9bcd6}
+.pill{font-size:.66rem;font-weight:700;padding:4px 10px;border-radius:3px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.pill.ok{background:rgba(14,159,110,.2);color:#4ade9e}
+.pill.wait{background:rgba(245,180,0,.16);color:#fbbf24}
+.pill.new{background:rgba(217,180,92,.22);color:var(--gold2)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kpi{background:rgba(255,255,255,.05);border-radius:8px;padding:16px}
+.kpi b{font-family:'Sora';font-size:1.8rem;color:#fff;display:block;line-height:1}
+.kpi span{font-size:.78rem;color:#a9bcd6}
+.bars{margin-top:16px}
+.bar{display:grid;grid-template-columns:118px 1fr 40px;gap:10px;align-items:center;font-size:.8rem;margin-bottom:10px;color:#c8d4e6}
+.bar .tr{height:10px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;display:block}
+.bar .fl{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));width:0;transition:width 1s ease;display:block}
+/* fidelidade */
+.club{display:grid;grid-template-columns:1fr 1fr;gap:0;background:var(--navy2);color:var(--cream);border-radius:10px;overflow:hidden}
+.club .tx{padding:40px}
+.club h2{font-size:2rem;font-weight:800;text-transform:uppercase;color:#fff;margin:12px 0 14px}
+.club p{color:#b9c8dd}
+.club img{height:100%;min-height:380px;width:100%;object-fit:cover}
+.stamps{display:flex;gap:12px;margin:24px 0;flex-wrap:wrap}
+.stamp{width:56px;height:56px;border-radius:50%;border:2px dashed rgba(217,180,92,.55);display:grid;place-items:center;color:#a9bcd6;font-weight:700;font-size:.8rem;transition:.3s}
+.stamp.hit{background:var(--gold);border:2px solid var(--gold);color:#fff;transform:rotate(-8deg) scale(1.06)}
+.stamp svg{width:25px;height:25px;fill:#fff}
+@media(max-width:860px){.club{grid-template-columns:1fr}.club .tx{padding:28px 24px}.club img{min-height:260px}}
+/* horarios */
+.hours{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.hour{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px}
+.hour b{font-family:'Sora';color:var(--navy);display:block;font-size:1.05rem}
+.hour span{color:var(--mut);font-size:.9rem}
+@media(max-width:760px){.hours{grid-template-columns:1fr 1fr}}
+footer{margin-top:72px;background:var(--navy);color:#b9c8dd;padding:52px 0 110px;border-top:3px solid var(--gold)}
+footer h2{color:#fff;font-size:1.5rem;text-transform:uppercase;margin-bottom:12px}
+footer a{color:var(--gold2)}
+.fgrid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:30px}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr}}
+footer small{display:block;margin-top:32px;opacity:.65;font-size:.75rem;line-height:1.6}
+.wa-float{position:fixed;right:18px;bottom:18px;z-index:60;background:#25d366;color:#fff;border-radius:999px;padding:15px 22px;font-weight:700;text-decoration:none;box-shadow:0 14px 34px rgba(0,0,0,.28);display:flex;gap:9px;align-items:center}
+.wa-float svg{width:20px;height:20px;fill:#fff}
+.toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:14px 22px;border-radius:8px;font-weight:600;font-size:.9rem;opacity:0;pointer-events:none;transition:.35s;z-index:70;max-width:90vw;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.3)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <span><b>R. Nicolau Maevsky, 33</b> · Jardim Lindomar · Jandira/SP</span>
+  <span class="hide">Seg e Qua 10h–19h · Ter e Qui 9h–18h · Sex 8h–17h · Sáb 8h–12h</span>
+  <span>WhatsApp <b>(11) 98211-0164</b></span>
+</div></div>
+<nav><div class="wrap navin">
+  <img src="assets/logo-odontoprado.jpg" alt="Logo real da OdontoPrado">
+  <div class="nm">ODONTOPRADO<small>Consultório Odontológico</small></div>
+  <div class="sp"></div>
+  <a class="lnk" href="#tratamentos">Tratamentos</a>
+  <a class="lnk" href="#google">Presença no Google</a>
+  <a class="lnk" href="#agendar">Agendar avaliação</a>
+  <a class="btn" href="https://wa.me/5511982110164" target="_blank" rel="noopener">Agendar</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="hero-tx">
+    <span class="eyebrow">Odontologia humanizada e especializada · Jandira</span>
+    <h1 style="margin-top:16px">Seu sorriso <span>merece</span> voltar a ser completo</h1>
+    <p class="lead">Implantes, próteses sob medida e estética dental com planejamento individual para cada paciente. Hoje, quem procura a OdontoPrado no Google encontra só o Instagram. Esta página mostra como seria com site próprio.</p>
+    <div class="cta">
+      <a class="btn" href="#agendar">Agendar avaliação
+        <svg viewBox="0 0 24 24"><path d="M12 4l-1.4 1.4L16.2 11H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></a>
+      <a class="btn line" href="#google">Ver a diferença no Google</a>
+    </div>
+    <div class="rate">
+      <div class="num">4,6</div>
+      <div>
+        <div class="stars" aria-label="4,6 de 5 estrelas">
+          <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>
+        </div>
+        <p>18 avaliações na ficha do Google — nota real, conferida em fonte pública. Falta só a ficha trabalhar a favor da clínica.</p>
+      </div>
+    </div>
+  </div>
+  <div class="hero-img">
+    <img src="assets/hero-consulta.jpg" alt="Dentista explicando tratamento com modelo dentário para paciente">
+    <div class="cap"><b>Dra. Priscila Prado</b>Odontologia humanizada, de excelência em estética dental</div>
+  </div>
+</div></header>
+
+<section class="wrap" id="tratamentos">
+  <div class="sec-h">
+    <div class="rule"></div>
+    <span class="eyebrow">Tratamentos reais da OdontoPrado</span>
+    <h2>O que a clínica já faz, dito com clareza</h2>
+    <p>Hoje esses tratamentos vivem em posts soltos do Instagram. Num site, cada um vira uma página que o Google encontra — e que o paciente entende antes de chamar no WhatsApp.</p>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div class="tpanel" id="tpanel"></div>
+  <p class="credit">Fotos ilustrativas: Pexels. Logo: Instagram real da clínica (@consultorio.odontoprado).</p>
+</section>
+
+<section class="wrap" id="google">
+  <div class="sec-h">
+    <div class="rule"></div>
+    <span class="eyebrow">O foco desta proposta</span>
+    <h2>Quem busca “dentista em Jandira” precisa achar vocês</h2>
+    <p>Alterne entre hoje e com site e veja a ficha do Google mudar. A nota 4,6 e as 18 avaliações já existem — o que falta é a ficha mostrar tratamentos, horários certos e um caminho direto para a avaliação.</p>
+  </div>
+  <div class="toggle" role="tablist">
+    <button type="button" id="tgHoje" class="sel">Como aparece hoje</button>
+    <button type="button" id="tgSite">Com site + ficha completa</button>
+  </div>
+  <div class="ggrid">
+    <div class="gpoints" id="gpoints"></div>
+    <div class="gmock">
+      <div class="ghead">
+        <span class="glogo"><i style="color:#4285f4">G</i><i style="color:#ea4335">o</i><i style="color:#fbbc05">o</i><i style="color:#4285f4">g</i><i style="color:#34a853">l</i><i style="color:#ea4335">e</i></span>
+        <span class="gsearch">dentista jandira implante
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg></span>
+      </div>
+      <div class="gbody" id="gbody"></div>
+      <div id="gsiteBox"></div>
+      <p class="gnote">Simulação da ficha do Google para demonstração. Nota, endereço, telefone e horários são os reais, de fonte pública.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap" id="agendar">
+  <div class="sec-h">
+    <div class="rule"></div>
+    <span class="eyebrow">Do Google para a cadeira</span>
+    <h2>Avaliação marcada em três toques</h2>
+    <p>Sem formulário longo: o paciente toca no tratamento, no dia e no horário. A confirmação cai no WhatsApp dele e a agenda da clínica se atualiza sozinha. Experimente.</p>
+  </div>
+  <div class="bookgrid">
+    <div class="book">
+      <h3>Agende sua avaliação</h3>
+      <p class="sub">Horários de demonstração, dentro do funcionamento real da clínica.</p>
+      <div class="blabel">1 · Tratamento</div>
+      <div class="chips" id="chTreat"></div>
+      <div class="blabel">2 · Dia</div>
+      <div class="chips" id="chDay"></div>
+      <div class="blabel">3 · Horário</div>
+      <div class="chips" id="chTime"></div>
+      <div style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <button class="btn dark" id="bookBtn" type="button">Confirmar avaliação</button>
+        <span id="bookSummary" style="font-weight:600;color:var(--navy)"></span>
+      </div>
+    </div>
+    <div class="phone"><div class="screen">
+      <div class="wa-head">
+        <img src="assets/logo-odontoprado.jpg" alt="">
+        <div><b>OdontoPrado</b><span>online · conta comercial</span></div>
+      </div>
+      <div class="chat" id="chat">
+        <div class="bub clinic">Olá! Aqui é a <b>OdontoPrado</b>. Escolha tratamento, dia e horário aqui do lado e veja a confirmação chegar — do jeitinho que o paciente receberia.<small>agora</small></div>
+      </div>
+      <p class="simnote">WhatsApp simulado para demonstração — nenhuma mensagem real é enviada.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="panel">
+    <div class="sec-h">
+      <span class="eyebrow" style="color:var(--gold2)">Painel da clínica · demonstração</span>
+      <h2>Busca virando paciente, sem achismo</h2>
+      <p>Agenda, origem de cada avaliação e desempenho da ficha do Google num painel só. <b>Dados fictícios</b>, criados para esta demonstração.</p>
+    </div>
+    <div class="pgrid">
+      <div class="pcard">
+        <h3>Agenda de hoje <span class="tag" style="background:rgba(217,180,92,.18);color:var(--gold2)">fictícia</span></h3>
+        <div id="agenda"></div>
+      </div>
+      <div>
+        <div class="kpis">
+          <div class="kpi"><b id="kAval">23</b><span>avaliações marcadas pelo site no mês (simulado)</span></div>
+          <div class="kpi"><b>4,6</b><span>nota real na ficha do Google · 18 avaliações</span></div>
+          <div class="kpi"><b>+212</b><span>cliques em “como chegar” no mês (simulado)</span></div>
+          <div class="kpi"><b>68%</b><span>das avaliações novas vindas do Google (simulado)</span></div>
+        </div>
+        <div class="pcard bars">
+          <h3>Origem das avaliações <span class="tag" style="background:rgba(217,180,92,.18);color:var(--gold2)">dashboard fictício</span></h3>
+          <div id="bars"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="club">
+    <div class="tx">
+      <span class="eyebrow" style="color:var(--gold2)">Retorno de quem fez implante ou prótese</span>
+      <h2>Revisão em dia, sorriso garantido</h2>
+      <p>Quem volta nas revisões programadas junta selos no cartão digital da OdontoPrado. Ao completar o ciclo, a revisão de manutenção entra como cortesia da casa. Toque para simular.</p>
+      <div class="stamps" id="stamps"></div>
+      <button class="btn" id="stampBtn" type="button">Registrar revisão</button>
+      <p id="stampMsg" style="margin-top:16px;font-weight:600;color:var(--gold2)"></p>
+    </div>
+    <img src="assets/sorriso.jpg" alt="Sorriso completo e natural">
+  </div>
+  <p class="credit">Foto ilustrativa: Pexels.</p>
+</section>
+
+<section class="wrap">
+  <div class="sec-h">
+    <div class="rule"></div>
+    <span class="eyebrow">Funcionamento real</span>
+    <h2>Horários da OdontoPrado</h2>
+  </div>
+  <div class="hours">
+    <div class="hour"><b>Segunda e quarta</b><span>10h às 19h</span></div>
+    <div class="hour"><b>Terça e quinta</b><span>9h às 18h</span></div>
+    <div class="hour"><b>Sexta</b><span>8h às 17h</span></div>
+    <div class="hour"><b>Sábado</b><span>8h às 12h</span></div>
+    <div class="hour"><b>Endereço</b><span>R. Nicolau Maevsky, 33 — Jardim Lindomar, Jandira/SP</span></div>
+    <div class="hour"><b>Contato</b><span>(11) 98211-0164 · @odontoprado_jandira</span></div>
+  </div>
+</section>
+
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div>
+      <h2>OdontoPrado</h2>
+      <p>R. Nicolau Maevsky, 33 — Jardim Lindomar, Jandira/SP<br>
+      WhatsApp: <a href="https://wa.me/5511982110164" target="_blank" rel="noopener">(11) 98211-0164</a><br>
+      Instagram: <a href="https://www.instagram.com/odontoprado_jandira/" target="_blank" rel="noopener">@odontoprado_jandira</a> ·
+      <a href="https://www.instagram.com/consultorio.odontoprado/" target="_blank" rel="noopener">@consultorio.odontoprado</a></p>
+    </div>
+    <div>
+      <h2 style="font-size:1.1rem">A clínica</h2>
+      <p>Odontologia humanizada e especializada, com excelência em estética dental. Dra. Priscila Prado e equipe, avaliação individual para cada paciente.</p>
+    </div>
+    <div>
+      <h2 style="font-size:1.1rem">Sobre esta página</h2>
+      <p>Protótipo feito pela Orbit para mostrar o site de tratamentos e a presença no Google. Não é o site oficial da clínica.</p>
+    </div>
+  </div>
+  <small>Dados de agenda, dashboard e pacientes são fictícios e servem só à demonstração. Fotos são ilustrativas (Pexels); a logo é a real, do Instagram da clínica. Nota 4,6, 18 avaliações, endereço, telefone e horários conferidos em fontes públicas (Instagram e ficha do Google) em dezembro de 2026 — confirme antes de ir. Prazos de tratamento dependem de avaliação individual.</small>
+</div></footer>
+
+<a class="wa-float" href="https://wa.me/5511982110164" target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.64-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.1 3.2 5.1 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.82 9.82 0 0 1 9.88 9.89c0 5.45-4.44 9.88-9.89 9.88m8.42-18.3A11.82 11.82 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.47-8.4"/></svg>
+  Falar com a clínica</a>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3400)};
+const star='<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>';
+
+/* tratamentos */
+const TREAT=[
+ {id:'impl',tab:'Implantes e protocolo',name:'Implantes e protocolo',img:'assets/hero-consulta.jpg',
+  desc:'Voltar a sorrir muda muito mais do que a aparência. Para quem perdeu um ou mais dentes, o protocolo sobre implantes devolve dentes fixos, conforto e segurança para comer e sorrir sem medo.',
+  points:['Avaliação individual para indicar o tratamento adequado','Prótese protocolo fixa sobre implantes — dentes fixos em até 72h, conforme o caso','Planejamento pensado para naturalidade, função e autoestima']},
+ {id:'prot',tab:'Próteses e coroas',name:'Próteses e coroas sob medida',img:'assets/consultorio.jpg',
+  desc:'Dente quebrado, desgastado ou faltando não precisa ser o fim do sorriso. Próteses e coroas feitas sob medida recuperam forma, função e aparência natural.',
+  points:['Resultado bonito, funcional e com aparência natural','Cada tratamento planejado conforme a necessidade do paciente','Segurança para sorrir em qualquer evento, sem esconder a boca']},
+ {id:'alin',tab:'Alinhadores',name:'Alinhadores transparentes',img:'assets/sorriso.jpg',
+  desc:'Alinhar os dentes sem o aparelho metálico aparecendo no sorriso. As placas transparentes fazem parte do cuidado ortodôntico da OdontoPrado, com acompanhamento próximo.',
+  points:['Placas discretas, removíveis para comer e escovar','Acompanhamento individual em cada etapa','Saúde bucal e confiança andando juntas']},
+ {id:'este',tab:'Estética e botox',name:'Estética dental e botox',img:'assets/hero-consulta.jpg',
+  desc:'Excelência em estética dental é a assinatura da casa — e o botox entrou para a harmonia ser completa, não só o sorriso. Tudo com avaliação antes de qualquer procedimento.',
+  points:['Estética dental com planejamento individual','Botox para harmonização, com indicação responsável','Transformar vidas através do sorriso, como diz a clínica']}
+];
+let curT=TREAT[0];
+function renderTabs(){
+  $('#tabs').innerHTML=TREAT.map(t=>`<button type="button" class="tab ${t.id===curT.id?'sel':''}" data-id="${t.id}">${t.tab}</button>`).join('');
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{curT=TREAT.find(t=>t.id===b.dataset.id);renderTabs();renderPanel();});
+}
+function renderPanel(){
+  $('#tpanel').innerHTML=`
+   <div class="tx">
+     <span class="eyebrow" style="color:var(--gold2)">Tratamento</span>
+     <h3>${curT.name}</h3><p>${curT.desc}</p>
+     <ul>${curT.points.map(p=>`<li>${p}</li>`).join('')}</ul>
+     <a class="btn" href="https://wa.me/5511982110164" target="_blank" rel="noopener">Pedir avaliação deste tratamento</a>
+   </div>
+   <div class="ph"><img src="${curT.img}" alt="${curT.name}"><span>Foto ilustrativa: Pexels</span></div>`;
+}
+
+/* google antes/depois */
+const G={
+ hoje:{
+  points:[
+   ['A ficha existe, mas aponta para o Instagram','O campo “site” da ficha leva ao perfil do Instagram. Quem não usa Instagram — boa parte de quem busca implante — fica sem caminho.'],
+   ['Tratamentos invisíveis para a busca','Implante, protocolo, prótese e alinhador não aparecem na ficha. O Google não sabe que a clínica faz isso, então não mostra para quem procura.'],
+   ['Nota boa, prova social escondida','4,6 com 18 avaliações é um ativo. Sem site e sem fotos organizadas, ele rende muito menos do que poderia.']
+  ],
+  body:`<div class="biz">OdontoPrado</div>
+   <div class="cat">Clínica dentária · Jandira</div>
+   <div class="rline"><b>4,6</b><span class="stars">${star.repeat(5)}</span><span style="color:#5c6b82">(18)</span></div>
+   <div class="meta"><b>Endereço:</b> R. Nicolau Maevsky, 33 — Jandira/SP<br>
+   <b>Telefone:</b> (11) 98211-0164<br>
+   <b>Site:</b> instagram.com/odontoprado_jandira</div>
+   <div class="gactions"><span>Como chegar</span><span>Ligar</span><span>Instagram</span></div>`,
+  site:''
+ },
+ site:{
+  points:[
+   ['Site próprio no campo principal da ficha','O paciente cai numa página rápida, com tratamentos, horários e botão de WhatsApp — sem precisar de conta em rede social nenhuma.'],
+   ['Cada tratamento vira uma porta de entrada','“Implante em Jandira”, “prótese protocolo”, “alinhador transparente”: páginas próprias para o Google indexar e mostrar na busca certa.'],
+   ['Avaliação pedida na hora certa','Depois do atendimento, o sistema pede a avaliação no Google com link direto. A nota 4,6 cresce em volume — e volume é o que decide quem aparece primeiro.']
+  ],
+  body:`<div class="biz">OdontoPrado</div>
+   <div class="cat">Clínica dentária · Implantes · Prótese protocolo · Jandira</div>
+   <div class="rline"><b>4,6</b><span class="stars">${star.repeat(5)}</span><span style="color:#5c6b82">(18)</span></div>
+   <div class="meta"><b>Endereço:</b> R. Nicolau Maevsky, 33 — Jardim Lindomar, Jandira/SP<br>
+   <b>Horários:</b> Seg/Qua 10h–19h · Ter/Qui 9h–18h · Sex 8h–17h · Sáb 8h–12h<br>
+   <b>Telefone:</b> (11) 98211-0164</div>
+   <div class="gactions"><span class="fill">Agendar avaliação</span><span>Como chegar</span><span>Ligar</span></div>`,
+  site:`<div class="gsite"><b>Do site da clínica:</b> Implantes e protocolo · Próteses e coroas sob medida · Alinhadores transparentes · Estética dental e botox — com avaliação pelo WhatsApp em três toques.</div>`
+ }
+};
+function renderG(mode){
+  $('#tgHoje').classList.toggle('sel',mode==='hoje');
+  $('#tgSite').classList.toggle('sel',mode==='site');
+  $('#gpoints').innerHTML=G[mode].points.map(p=>`<div class="gpoint ${mode==='hoje'?'dim':''}"><b>${p[0]}</b><p>${p[1]}</p></div>`).join('');
+  $('#gbody').innerHTML=G[mode].body;
+  $('#gsiteBox').innerHTML=G[mode].site;
+}
+$('#tgHoje').onclick=()=>renderG('hoje');
+$('#tgSite').onclick=()=>{renderG('site');toast('É essa ficha que a Orbit entrega: site, tratamentos e caminho direto para a avaliação.');};
+
+/* agendamento */
+const BOOK={treat:null,day:null,time:null};
+const TREATS=['Avaliação de implante','Prótese / coroa','Alinhadores','Estética / botox'];
+const DAYS=[['Segunda','10h–19h'],['Terça','9h–18h'],['Quarta','10h–19h'],['Quinta','9h–18h'],['Sexta','8h–17h'],['Sábado','8h–12h']];
+const TIMES={'Segunda':['10h30','14h','16h30','18h'],'Terça':['9h30','11h','15h','17h'],'Quarta':['10h30','13h30','16h','18h30'],'Quinta':['9h30','12h','15h30','17h'],'Sexta':['8h30','10h','14h','16h'],'Sábado':['8h30','10h','11h30']};
+function chips(el,items,get,set){
+  el.innerHTML=items.map(i=>`<button type="button" class="chip ${get()===i?'sel':''}" data-v="${i}">${i}</button>`).join('');
+  el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{set(c.dataset.v);renderBook();});
+}
+function renderBook(){
+  chips($('#chTreat'),TREATS,()=>BOOK.treat,v=>BOOK.treat=v);
+  chips($('#chDay'),DAYS.map(d=>d[0]),()=>BOOK.day,v=>{BOOK.day=v;BOOK.time=null;});
+  const times=BOOK.day?TIMES[BOOK.day]:[];
+  $('#chTime').innerHTML=BOOK.day
+    ?times.map(t=>`<button type="button" class="chip ${BOOK.time===t?'sel':''}" data-v="${t}">${t}</button>`).join('')
+    :'<span style="color:var(--mut);font-size:.9rem">Escolha um dia para ver os horários livres.</span>';
+  $('#chTime').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{BOOK.time=c.dataset.v;renderBook();});
+  $('#bookSummary').textContent=(BOOK.treat&&BOOK.day&&BOOK.time)
+    ?`${BOOK.treat} · ${BOOK.day} às ${BOOK.time}`:'';
+}
+const chat=$('#chat');
+function bub(html,cls='clinic'){
+  const d=document.createElement('div');d.className='bub '+cls;d.innerHTML=html;
+  chat.appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'});return d;
+}
+let booked=false;
+$('#bookBtn').onclick=()=>{
+  if(!(BOOK.treat&&BOOK.day&&BOOK.time)){toast('Escolha tratamento, dia e horário — são três toques.');return;}
+  bub(`Olá! Quero agendar <b>${BOOK.treat.toLowerCase()}</b> na <b>${BOOK.day.toLowerCase()} às ${BOOK.time}</b>.`,'me');
+  setTimeout(()=>{
+    bub(`Olá! Aqui é a <b>OdontoPrado</b>. Sua avaliação de <b>${BOOK.treat.toLowerCase()}</b> está reservada para <b>${BOOK.day.toLowerCase()}, às ${BOOK.time}</b>, na R. Nicolau Maevsky, 33 — Jardim Lindomar.<br><br>Um dia antes a gente te lembra por aqui. Se precisar remarcar, é só responder esta mensagem.<small>agora</small>`);
+    if(!booked){booked=true;bumpPanel();}
+    toast('Avaliação marcada. Veja o painel da clínica reagir aqui embaixo.');
+  },750);
+};
+
+/* painel */
+let agendaData=[
+ ['9h30','Paciente A — revisão de protocolo','Equipe OdontoPrado','ok','confirmado'],
+ ['11h00','Paciente B — avaliação de implante','Dra. Priscila Prado','new','veio do Google'],
+ ['14h00','Paciente C — prova de coroa','Equipe OdontoPrado','ok','confirmado'],
+ ['15h30','Paciente D — alinhadores, troca de placa','Equipe OdontoPrado','wait','aguardando'],
+ ['17h00','Paciente E — botox, retorno','Dra. Priscila Prado','ok','confirmado']
+];
+function renderAgenda(){
+  $('#agenda').innerHTML=agendaData.map(a=>`
+   <div class="appt"><time>${a[0]}</time><div class="who">${a[1]}<span>${a[2]}</span></div><span class="pill ${a[3]}">${a[4]}</span></div>`).join('');
+}
+let aval=23;
+function bumpPanel(){
+  aval++;$('#kAval').textContent=aval;
+  agendaData.unshift([BOOK.time||'—','Nova avaliação — '+(BOOK.treat||'').toLowerCase(),'Dra. Priscila Prado','new','marcou pelo site']);
+  agendaData=agendaData.slice(0,6);
+  renderAgenda();
+}
+const BARS=[['Google / site',68],['Instagram',19],['Indicação',9],['Passou na porta',4]];
+$('#bars').innerHTML=BARS.map(b=>`<div class="bar"><span>${b[0]}</span><span class="tr"><span class="fl" data-w="${b[1]}"></span></span><span>${b[1]}%</span></div>`).join('');
+new IntersectionObserver((e,o)=>{e.forEach(x=>{if(x.isIntersecting){
+  document.querySelectorAll('.bar .fl').forEach(f=>f.style.width=f.dataset.w+'%');o.disconnect();}})})
+  .observe($('#bars'));
+
+/* fidelidade */
+let stamps=2;
+function renderStamps(){
+  $('#stamps').innerHTML=Array.from({length:6},(_,i)=>
+   `<div class="stamp ${i<stamps?'hit':''}">${i<stamps
+     ?'<svg viewBox="0 0 24 24"><path d="M12 2C8 2 6.5 4 4.6 4 2.7 4 1.5 6 1.8 8.6c.3 2.3 1.2 3.4 1.6 6 .4 2.9.6 7.4 2.4 7.4 1.6 0 1.5-4.6 3.2-6.4.7-.8 1.6-1.2 3-1.2s2.3.4 3 1.2c1.7 1.8 1.6 6.4 3.2 6.4 1.8 0 2-4.5 2.4-7.4.4-2.6 1.3-3.7 1.6-6C22.5 6 21.3 4 19.4 4 17.5 4 16 2 12 2z"/></svg>'
+     :(i+1)}</div>`).join('');
+}
+$('#stampBtn').onclick=()=>{
+  if(stamps>=6){stamps=0;$('#stampMsg').textContent='Ciclo reiniciado para a simulação.';renderStamps();return;}
+  stamps++;renderStamps();
+  $('#stampMsg').textContent=stamps>=6
+    ?'Ciclo completo: revisão de manutenção liberada como cortesia, com lembrete automático.'
+    :`Selo ${stamps} de 6 registrado. A próxima revisão já fica lembrada no WhatsApp.`;
+};
+
+renderTabs();renderPanel();renderG('hoje');renderBook();renderAgenda();renderStamps();
+</script>
+</body>
+</html>
